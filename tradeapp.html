@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TradeApp">
+<meta name="theme-color" content="0a0a0f">
+<title>TradeApp</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Bebas+Neue&family=Barlow:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #0a0a0f;
+  --surface: #111118;
+  --card: #16161f;
+  --border: #1e1e2e;
+  --accent: #00e5a0;
+  --accent-dim: #00e5a015;
+  --purple: #7c3aed;
+  --purple-dim: #7c3aed15;
+  --orange: #f59e0b;
+  --orange-dim: #f59e0b15;
+  --blue: #3b82f6;
+  --blue-dim: #3b82f615;
+  --green: #10b981;
+  --green-dim: #10b98115;
+  --red: #ef4444;
+  --red-dim: #ef444415;
+  --text: #e8e8f0;
+  --muted: #52526b;
+  --dim: #1e1e2e;
+  --nav-h: 64px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+}
+
+/* ── SCREENS ── */
+.screen {
+  position: fixed;
+  inset: 0;
+  bottom: var(--nav-h);
+  overflow-y: auto;
+  padding: 20px 16px 24px;
+  display: none;
+  -webkit-overflow-scrolling: touch;
+}
+.screen.active { display: block; }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: var(--nav-h);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  z-index: 100;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 8px 20px;
+  border-radius: 12px;
+  transition: all 0.2s;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+}
+
+.nav-item.active { color: var(--accent); }
+.nav-icon { font-size: 1.3rem; }
+.nav-label { font-family: 'JetBrains Mono', monospace; font-size: 0.58rem; letter-spacing: 1px; font-weight: 600; }
+
+/* ── SHARED ── */
+.page-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2rem;
+  letter-spacing: 3px;
+  margin-bottom: 4px;
+}
+.page-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--muted);
+  letter-spacing: 1.5px;
+  margin-bottom: 20px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.card-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.card-value { font-size: 1.6rem; font-weight: 800; line-height: 1; }
+.card-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: var(--muted); margin-top: 4px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.grid3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 12px; }
+.progress-wrap { background: var(--dim); border-radius: 999px; height: 7px; margin-top: 8px; overflow: hidden; }
+.progress-bar { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+.green { color: var(--accent); }
+.orange { color: var(--orange); }
+.blue { color: var(--blue); }
+.red { color: var(--red); }
+.section-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  margin-top: 4px;
+}
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+}
+.badge-green { background: var(--accent-dim); color: var(--accent); }
+.badge-warn { background: var(--orange-dim); color: var(--orange); }
+.badge-red { background: var(--red-dim); color: var(--red); }
+.alert {
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+  border: 1px solid;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.alert-info { background: var(--blue-dim); border-color: #3b82f630; color: var(--blue); }
+.alert-safe { background: var(--accent-dim); border-color: #00e5a030; color: var(--accent); }
+.alert-warn { background: var(--orange-dim); border-color: #f59e0b30; color: var(--orange); }
+.alert-danger { background: var(--red-dim); border-color: #ef444430; color: var(--red); }
+
+/* ── DASHBOARD SCREEN ── */
+#dashScreen .phase-toggle {
+  display: flex;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.phase-btn {
+  flex: 1;
+  padding: 10px;
+  font-family: 'Barlow', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  color: var(--muted);
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
+}
+.phase-btn.active { background: var(--accent); color: #000; }
+
+/* ── LOG SCREEN ── */
+.trade-form { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+label { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+input, select {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 12px;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  outline: none;
+  width: 100%;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+}
+input:focus, select:focus { border-color: var(--accent); }
+select option { background: var(--card); }
+.btn {
+  background: var(--accent);
+  color: #000;
+  border: none;
+  border-radius: 10px;
+  padding: 13px;
+  font-family: 'Barlow', sans-serif;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+  width: 100%;
+  letter-spacing: 1px;
+  transition: opacity 0.2s;
+}
+.btn:active { opacity: 0.8; transform: scale(0.98); }
+.btn-del {
+  background: transparent;
+  color: var(--red);
+  border: 1px solid #ef444430;
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 0.65rem;
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+}
+.trade-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.trade-pair { font-weight: 700; font-size: 0.85rem; color: var(--blue); }
+.trade-date { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; color: var(--muted); }
+.trade-pnl { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.95rem; }
+.empty-state { text-align: center; padding: 30px; color: var(--muted); font-size: 0.78rem; font-family: 'JetBrains Mono', monospace; }
+
+/* ── CHECKLIST SCREEN ── */
+.phase-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.phase-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem; flex-shrink: 0;
+}
+.phase-icon.pre { background: var(--blue-dim); }
+.phase-icon.post { background: var(--orange-dim); }
+.phase-icon.eod { background: var(--green-dim); }
+.phase-title-cl { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: 2px; }
+.phase-title-cl.pre { color: var(--blue); }
+.phase-title-cl.post { color: var(--orange); }
+.phase-title-cl.eod { color: var(--green); }
+.phase-count { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--muted); }
+.phase-mini-bar { height: 3px; background: var(--dim); border-radius: 999px; margin-bottom: 12px; overflow: hidden; }
+.phase-mini-fill { height: 100%; border-radius: 999px; transition: width 0.3s; }
+.phase-mini-fill.pre { background: var(--blue); }
+.phase-mini-fill.post { background: var(--orange); }
+.phase-mini-fill.eod { background: var(--green); }
+
+.check-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 8px;
+  user-select: none;
+}
+.check-item:active { transform: scale(0.98); }
+.check-item.checked { opacity: 0.55; }
+.check-item.checked.pre { background: #3b82f608; border-color: #3b82f625; }
+.check-item.checked.post { background: #f59e0b08; border-color: #f59e0b25; }
+.check-item.checked.eod { background: #10b98108; border-color: #10b98125; }
+.checkbox {
+  width: 22px; height: 22px;
+  border-radius: 7px;
+  border: 2px solid var(--dim);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+  margin-top: 1px;
+  font-size: 0.75rem; font-weight: 700; color: #000;
+}
+.check-item.checked .checkbox.pre { background: var(--blue); border-color: var(--blue); }
+.check-item.checked .checkbox.post { background: var(--orange); border-color: var(--orange); }
+.check-item.checked .checkbox.eod { background: var(--green); border-color: var(--green); }
+.checkmark { opacity: 0; transition: opacity 0.2s; }
+.check-item.checked .checkmark { opacity: 1; }
+.check-title { font-weight: 600; font-size: 0.87rem; line-height: 1.3; transition: color 0.2s; }
+.check-item.checked .check-title { text-decoration: line-through; color: var(--muted); }
+.check-desc { font-size: 0.72rem; color: var(--muted); margin-top: 3px; line-height: 1.4; font-family: 'JetBrains Mono', monospace; }
+
+.psych-box {
+  background: var(--purple-dim);
+  border: 1px solid #7c3aed25;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 14px 0;
+}
+.psych-title { font-family: 'Bebas Neue', sans-serif; font-size: 1rem; letter-spacing: 2px; color: var(--purple); margin-bottom: 8px; }
+.psych-item { display: flex; gap: 8px; margin-bottom: 7px; font-size: 0.8rem; line-height: 1.4; }
+.psych-item:last-child { margin-bottom: 0; }
+.psych-dot { width: 5px; height: 5px; background: var(--purple); border-radius: 50%; flex-shrink: 0; margin-top: 7px; }
+
+.cl-divider { height: 1px; background: var(--border); margin: 18px 0; }
+
+.overall-ring-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0 4px;
+}
+.overall-pct-big {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 3.5rem;
+  color: var(--accent);
+  line-height: 1;
+}
+.overall-sub-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--muted);
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+}
+
+.complete-banner {
+  background: linear-gradient(135deg, var(--green-dim), var(--accent-dim));
+  border: 1px solid #10b98130;
+  border-radius: 12px;
+  padding: 18px;
+  text-align: center;
+  margin-top: 16px;
+  display: none;
+}
+.complete-banner.show { display: block; }
+.complete-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 2px; color: var(--green); }
+.complete-sub { font-size: 0.75rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; margin-top: 4px; }
+
+.datebar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.date-text { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--muted); }
+.date-text span { color: var(--text); font-weight: 600; }
+.reset-btn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.reset-btn:active { border-color: var(--accent); color: var(--accent); }
+
+/* Consist card inline */
+.consist-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════ DASHBOARD SCREEN ══════════════════════ -->
+<div class="screen active" id="dashScreen">
+  <div class="page-title" style="color:var(--accent)">TRADE<span style="color:var(--text)">APP</span></div>
+  <div class="page-sub">EUR/USD · XAU/USD · PROP FIRM</div>
+
+  <div class="phase-toggle">
+    <button class="phase-btn active" onclick="setPhase('eval',this)">EVALUATION</button>
+    <button class="phase-btn" onclick="setPhase('funded',this)">FUNDED</button>
+  </div>
+
+  <div class="alert alert-info" id="mainAlert">
+    <span>🎯</span><span id="alertText">Loading...</span>
+  </div>
+
+  <div class="grid3">
+    <div class="card">
+      <div class="card-label">Equity</div>
+      <div class="card-value green" id="equityVal">$9,870</div>
+      <div class="card-sub">Base: $10K</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Total P&L</div>
+      <div class="card-value" id="totalPnl">$0</div>
+      <div class="card-sub" id="pnlSub">0 trades</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Remaining</div>
+      <div class="card-value orange" id="targetLeft">$600</div>
+      <div class="card-sub" id="targetSub">Target $600</div>
+    </div>
+  </div>
+
+  <!-- Target bar -->
+  <div class="card" style="margin-bottom:12px;">
+    <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+      <div class="card-label">PROFIT TARGET</div>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;" id="targetPct">0%</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="targetBar" style="width:0%;background:var(--accent)"></div>
+    </div>
+  </div>
+
+  <!-- Consistency -->
+  <div class="card" style="margin-bottom:12px;">
+    <div class="consist-row">
+      <div class="card-label">TODAY'S CAP (35% RULE)</div>
+      <div class="badge badge-green" id="consistBadge">SAFE</div>
+    </div>
+    <div class="grid2" style="margin-bottom:8px;">
+      <div>
+        <div class="card-label">Today P&L</div>
+        <div class="card-value green" id="todayPnl">$0</div>
+      </div>
+      <div>
+        <div class="card-label">Max Today</div>
+        <div class="card-value orange" id="maxToday">--</div>
+        <div class="card-sub">35% of profit</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+      <span style="font-size:0.7rem;color:var(--muted);">Usage</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;" id="consistPct">0%</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="consistBar" style="width:0%;background:var(--accent)"></div>
+    </div>
+  </div>
+
+  <!-- DD -->
+  <div class="grid2">
+    <div class="card">
+      <div class="card-label">Daily DD</div>
+      <div class="card-value orange" id="dailyDD">0%</div>
+      <div class="card-sub">Limit: 4%</div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="dailyDDbar" style="width:0%;background:var(--orange)"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label">Max DD</div>
+      <div class="card-value red" id="maxDD">0%</div>
+      <div class="card-sub">Limit: 8%</div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="maxDDbar" style="width:0%;background:var(--red)"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules quick ref -->
+  <div class="card">
+    <div class="card-label" style="margin-bottom:10px;">YOUR RULES</div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div style="display:flex;justify-content:space-between;font-size:0.82rem;">
+        <span style="color:var(--muted);">Risk/trade</span><span class="green" style="font-family:'JetBrains Mono',monospace;font-weight:700;">1% = $98</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:0.82rem;">
+        <span style="color:var(--muted);">Max R:R</span><span class="green" style="font-family:'JetBrains Mono',monospace;font-weight:700;">1:2</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:0.82rem;">
+        <span style="color:var(--muted);">Max/day profit</span><span class="orange" style="font-family:'JetBrains Mono',monospace;font-weight:700;">$190</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:0.82rem;">
+        <span style="color:var(--muted);">Profit target</span><span class="green" style="font-family:'JetBrains Mono',monospace;font-weight:700;">$600</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ LOG SCREEN ══════════════════════ -->
+<div class="screen" id="logScreen">
+  <div class="page-title">TRADE <span style="color:var(--accent)">LOG</span></div>
+  <div class="page-sub">Har trade record karo</div>
+
+  <div class="trade-form">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Pair</label>
+        <select id="pair">
+          <option value="EUR/USD">EUR/USD</option>
+          <option value="XAU/USD">XAU/USD</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Result</label>
+        <select id="result">
+          <option value="win">✅ Win</option>
+          <option value="loss">❌ Loss</option>
+          <option value="be">➖ Break Even</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>P&L ($)</label>
+        <input type="number" id="pnlInput" placeholder="e.g. 196" inputmode="decimal">
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="tradeDate">
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label>Notes</label>
+      <input type="text" id="notes" placeholder="e.g. London breakout">
+    </div>
+    <button class="btn" onclick="logTrade()">+ LOG TRADE</button>
+  </div>
+
+  <div class="section-title">History</div>
+  <div id="tradeList">
+    <div class="empty-state">Koi trade nahi abhi.<br>Upar log karo ☝️</div>
+  </div>
+</div>
+
+<!-- ══════════════════════ CHECKLIST SCREEN ══════════════════════ -->
+<div class="screen" id="clScreen">
+  <div class="page-title">DAILY <span style="color:var(--accent)">CHECK</span></div>
+  <div class="page-sub">Har din follow karo</div>
+
+  <div class="datebar">
+    <div class="date-text">Today: <span id="clDate">--</span></div>
+    <button class="reset-btn" onclick="resetChecklist()">↺ RESET</button>
+  </div>
+
+  <!-- Overall -->
+  <div class="card" style="margin-bottom:14px;">
+    <div class="overall-ring-wrap">
+      <div class="overall-pct-big" id="overallPct">0%</div>
+      <div class="overall-sub-label">OVERALL COMPLETION</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="overallFill" style="width:0%;background:linear-gradient(90deg,var(--accent),var(--blue))"></div>
+    </div>
+  </div>
+
+  <!-- PRE TRADE -->
+  <div class="phase-header">
+    <div class="phase-icon pre">📋</div>
+    <div>
+      <div class="phase-title-cl pre">PRE-TRADE</div>
+      <div style="font-size:0.68rem;color:var(--muted);font-family:'JetBrains Mono',monospace;">Subah — entry se pehle</div>
+    </div>
+    <div class="phase-count" id="preCount">0/6</div>
+  </div>
+  <div class="phase-mini-bar"><div class="phase-mini-fill pre" id="preBar" style="width:0%"></div></div>
+
+  <div class="check-item pre" onclick="toggleCheck(this,'pre')">
+    <div class="checkbox pre"><div class="checkmark">✓</div></div>
+    <div><div class="check-title">Economic calendar check kiya</div><div class="check-desc">forexfactory.com → red news dekho</div></div>
+  </div>
+  <div class="check-item pre" onclick="toggleCheck(this,'pre')">
+    <div class="checkbox pre"><div class="checkmark">✓</div></div>
+    <div><div class="check-title">EUR/USD levels mark kiye</div><div class="check-desc">Previous day high/low · key S/R</div></div>
+  </div>
+  <div class="check-item pre" onclick="toggleCheck(this,'pre')">
+    <div class="checkbox pre"><div class="checkmark">✓</div></div>
+    <div><div class="check-title">XAU/USD levels mark kiye</div><div class="check-desc">Round numbers · key zones</div></div>
+  </div>
+  <div class="check-item pre" onclick="toggleCheck(this,'pre')">
+    <div class="checkbox pre"><div class="checkmark">✓</div></div>
+    <div><div class="check-title">Bias decide kiya</div><div class="check-desc">Bullish ya bearish — dono pairs</div></div>
+  </div>
+  <div class="check-item pre" onclick="toggleCheck(this,'pre')">
+    <div class="checkbox pre"><div class="checkmark">✓</div></div>
+    <div><div class="check-title">Setup plan ready hai</div><div class="check-desc">Kahan entry lunga · kya condition chahiye</div></div>
+  </div>
+  <div class="check-item pre" onclick="toggleCheck(this,'pre')">
+    <div class="checkbox pre"><div class="checkmark">✓</div></div>
+    <div><div class="check-title">Mindset check — ready hu?</div><div class="check-desc">Stressed / angry hu toh aaj trade nahi</div></div>
+  </div>
+
+  <div class="cl-divider"></div>
+
+  <!-- POST ENTRY -->
+  <div class="phase-header">
+    <div class="phase-icon post">⚡</div>
+    <div>
+      <div class="phase-title-cl post">POST-ENTRY</div>
+      <div style="font-size:0.68rem;color:var(--muted);font-family:'JetBrains Mono',monospace;">Trade lene ke turant baad</div>
+    </div>
+    <div class="phase-count" id="postCount">0/6</div>
+  </div>
+  <div class="phase-mini-bar"><div class="phase-mini-fill post" id="postBar" style="width:0%"></div></div>
+
+  <div class="check-item post" onclick="toggleCheck(this,'post')">
+    <div class="checkbox post"><div class="checkmark">✓</div></div>
+    <div><div class="check-title">Setup A+ tha — 3/3 conditions</div><div class="check-desc">Trend ✓ · Key level ✓ · Confirmation ✓</div></div>
+  </div>
+  <div class="check-item post" onclick="toggleCheck(this,'post')">
+    <div class="checkbox post"><div class="checkmark">✓</div></div>
+    <div><div class="check-title">SL sahi jagah set hai</div><div class="check-desc">Move nahi karunga — koi bhi condition mein</div></div>
+  </div>
+  <div class="check-item post" onclick="toggleCheck(this,'post')">
+    <div class="checkbox post"><div class="checkmark">✓</div></div>
+    <div><div class="check-title">TP set hai — 1:2 R:R</div><div class="check-desc">Max $190 today (consistency rule)</div></div>
+  </div>
+  <div class="check-item post" onclick="toggleCheck(this,'post')">
+    <div class="checkbox post"><div class="checkmark">✓</div></div>
+    <div><div class="check-title">Screenshot liya — entry se pehle</div><div class="check-desc">Setup clearly visible ho</div></div>
+  </div>
+  <div class="check-item post" onclick="toggleCheck(this,'post')">
+    <div class="checkbox post"><div class="checkmark">✓</div></div>
+    <div><div class="check-title">Trade log tab mein entry ki</div><div class="check-desc">Pair · SL · TP · reason</div></div>
+  </div>
+  <div class="check-item post" onclick="toggleCheck(this,'post')">
+    <div class="checkbox post"><div class="checkmark">✓</div></div>
+    <div><div class="check-title">Chart band kiya — 45 min ke liye</div><div class="check-desc">Phone neeche rakh. Tera kaam khatam. 🏁</div></div>
+  </div>
+
+  <div class="psych-box">
+    <div class="psych-title">🧠 YAAD RAKH</div>
+    <div class="psych-item"><div class="psych-dot"></div><div>Baar baar chart dekhne se sirf anxiety badhti hai</div></div>
+    <div class="psych-item"><div class="psych-dot"></div><div>Loss mein dikh rahi hai toh SL wahan hai isliye — trust karo</div></div>
+    <div class="psych-item"><div class="psych-dot"></div><div>Tera analysis sahi tha. Entry sahi thi. Baaki market ka kaam.</div></div>
+  </div>
+
+  <div class="cl-divider"></div>
+
+  <!-- END OF DAY -->
+  <div class="phase-header">
+    <div class="phase-icon eod">🌙</div>
+    <div>
+      <div class="phase-title-cl eod">END OF DAY</div>
+      <div style="font-size:0.68rem;color:var(--muted);font-family:'JetBrains Mono',monospace;">Trade close hone ke baad</div>
+    </div>
+    <div class="phase-count" id="eodCount">0/6</div>
+  </div>
+  <div class="phase-mini-bar"><div class="phase-mini-fill eod" id="eodBar" style="width:0%"></div></div>
+
+  <div class="check-item eod" onclick="toggleCheck(this,'eod')">
+    <div class="checkbox eod"><div class="checkmark">✓</div></div>
+    <div><div class="check-title">Trade result log tab mein update kiya</div><div class="check-desc">Win / Loss / BE — P&L note karo</div></div>
+  </div>
+  <div class="check-item eod" onclick="toggleCheck(this,'eod')">
+    <div class="checkbox eod"><div class="checkmark">✓</div></div>
+    <div><div class="check-title">After-trade screenshot liya</div><div class="check-desc">Result clearly visible ho chart mein</div></div>
+  </div>
+  <div class="check-item eod" onclick="toggleCheck(this,'eod')">
+    <div class="checkbox eod"><div class="checkmark">✓</div></div>
+    <div><div class="check-title">Consistency check — $190 cap safe?</div><div class="check-desc">Dashboard tab mein dekho</div></div>
+  </div>
+  <div class="check-item eod" onclick="toggleCheck(this,'eod')">
+    <div class="checkbox eod"><div class="checkmark">✓</div></div>
+    <div><div class="check-title">Journal mein feelings likhi</div><div class="check-desc">Trade ke dauran kya feel hua? Kyu?</div></div>
+  </div>
+  <div class="check-item eod" onclick="toggleCheck(this,'eod')">
+    <div class="checkbox eod"><div class="checkmark">✓</div></div>
+    <div><div class="check-title">Koi rule toda aaj?</div><div class="check-desc">Honest review — SL move? Revenge trade?</div></div>
+  </div>
+  <div class="check-item eod" onclick="toggleCheck(this,'eod')">
+    <div class="checkbox eod"><div class="checkmark">✓</div></div>
+    <div><div class="check-title">Kal ke liye 1 improvement note ki</div><div class="check-desc">Chhota sa bhi chalega</div></div>
+  </div>
+
+  <div class="complete-banner" id="completeBanner">
+    <div style="font-size:1.8rem;margin-bottom:6px;">🏆</div>
+    <div class="complete-title">AAJ COMPLETE!</div>
+    <div class="complete-sub">Sabhi rules follow kiye. Yahi consistency hai. 💪</div>
+  </div>
+
+  <div style="height:10px;"></div>
+</div>
+
+<!-- ══════════════════════ BOTTOM NAV ══════════════════════ -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="showScreen('dashScreen',this)">
+    <div class="nav-icon">📊</div>
+    <div class="nav-label">DASHBOARD</div>
+  </button>
+  <button class="nav-item" onclick="showScreen('logScreen',this)">
+    <div class="nav-icon">📝</div>
+    <div class="nav-label">LOG</div>
+  </button>
+  <button class="nav-item" onclick="showScreen('clScreen',this)">
+    <div class="nav-icon">✅</div>
+    <div class="nav-label">CHECKLIST</div>
+  </button>
+</nav>
+
+<script>
+// ── NAVIGATION ──
+function showScreen(id, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── CONSTANTS ──
+const START_EQUITY = 10000;
+const CURR_EQUITY = 9870;
+const PROFIT_TARGET = 600;
+
+// ── PHASE ──
+let phase = 'eval';
+function setPhase(p, btn) {
+  phase = p;
+  document.querySelectorAll('.phase-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateDashboard();
+}
+
+// ── TRADES ──
+let trades = JSON.parse(localStorage.getItem('ta_trades_v1') || '[]');
+
+document.getElementById('tradeDate').valueAsDate = new Date();
+
+function logTrade() {
+  const pair = document.getElementById('pair').value;
+  const result = document.getElementById('result').value;
+  const pnlRaw = parseFloat(document.getElementById('pnlInput').value);
+  const date = document.getElementById('tradeDate').value;
+  const notes = document.getElementById('notes').value;
+  if (!pnlRaw || !date) { alert('P&L aur date dalo!'); return; }
+  let pnl = result === 'loss' ? -Math.abs(pnlRaw) : Math.abs(pnlRaw);
+  if (result === 'be') pnl = 0;
+  trades.unshift({ pair, result, pnl, date, notes, phase, id: Date.now() });
+  saveTrades();
+  document.getElementById('pnlInput').value = '';
+  document.getElementById('notes').value = '';
+  updateDashboard();
+  renderTrades();
+}
+
+function deleteTrade(id) {
+  trades = trades.filter(t => t.id !== id);
+  saveTrades();
+  updateDashboard();
+  renderTrades();
+}
+
+function saveTrades() { localStorage.setItem('ta_trades_v1', JSON.stringify(trades)); }
+
+function renderTrades() {
+  const list = document.getElementById('tradeList');
+  const pt = trades.filter(t => t.phase === phase);
+  if (!pt.length) { list.innerHTML = '<div class="empty-state">Koi trade nahi abhi.<br>Upar log karo ☝️</div>'; return; }
+  const totalPnl = pt.reduce((s,t) => s+t.pnl, 0);
+  const maxAllowed = totalPnl > 0 ? totalPnl * 0.35 : null;
+  const byDate = {};
+  pt.forEach(t => { byDate[t.date] = (byDate[t.date]||0) + t.pnl; });
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  list.innerHTML = pt.map(t => {
+    const d = new Date(t.date+'T12:00:00');
+    const df = d.getDate()+' '+months[d.getMonth()];
+    const cls = t.pnl > 0 ? 'green' : t.pnl < 0 ? 'red' : '';
+    const dayPct = maxAllowed ? ((byDate[t.date]/maxAllowed)*100).toFixed(0)+'%' : '--';
+    return `<div class="trade-item">
+      <div><div class="trade-pair">${t.pair}</div><div class="trade-date">${df}${t.notes?' · '+t.notes:''}</div></div>
+      <div style="text-align:right">
+        <div class="trade-pnl ${cls}">${t.pnl>=0?'+':''}$${Math.abs(t.pnl).toFixed(0)}</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:var(--muted);">${maxAllowed?'Day: '+dayPct:''}</div>
+      </div>
+      <button class="btn-del" onclick="deleteTrade(${t.id})">DEL</button>
+    </div>`;
+  }).join('');
+}
+
+function updateDashboard() {
+  const pt = trades.filter(t => t.phase === phase);
+  const totalPnl = pt.reduce((s,t) => s+t.pnl, 0);
+  const today = new Date().toISOString().split('T')[0];
+  const todayPnl = pt.filter(t => t.date===today).reduce((s,t) => s+t.pnl, 0);
+  const equity = CURR_EQUITY + totalPnl;
+  const targetLeft = Math.max(0, PROFIT_TARGET - totalPnl);
+  const targetPct = Math.min(100, (totalPnl/PROFIT_TARGET)*100);
+  const maxTodayAllowed = totalPnl > 0 ? totalPnl*0.35 : null;
+  const consistPct = maxTodayAllowed ? Math.min(100,(todayPnl/maxTodayAllowed)*100) : 0;
+  const dailyLoss = Math.abs(Math.min(0, todayPnl));
+  const totalLoss = Math.abs(Math.min(0, totalPnl));
+  const dailyDDpct = (dailyLoss/START_EQUITY)*100;
+  const maxDDpct = (totalLoss/START_EQUITY)*100;
+
+  document.getElementById('equityVal').textContent = '$'+equity.toFixed(0);
+  document.getElementById('totalPnl').textContent = (totalPnl>=0?'+':'')+'$'+totalPnl.toFixed(0);
+  document.getElementById('totalPnl').className = 'card-value '+(totalPnl>=0?'green':'red');
+  document.getElementById('pnlSub').textContent = pt.length+' trades';
+  document.getElementById('targetLeft').textContent = '$'+targetLeft.toFixed(0);
+  document.getElementById('targetSub').textContent = totalPnl>=PROFIT_TARGET?'🎉 DONE!':'Need $'+targetLeft.toFixed(0);
+  document.getElementById('targetPct').textContent = targetPct.toFixed(0)+'%';
+  document.getElementById('targetBar').style.width = targetPct+'%';
+  document.getElementById('todayPnl').textContent = (todayPnl>=0?'+':'')+'$'+todayPnl.toFixed(0);
+  document.getElementById('todayPnl').className = 'card-value '+(todayPnl>=0?'green':'red');
+  document.getElementById('maxToday').textContent = maxTodayAllowed?'$'+maxTodayAllowed.toFixed(0):'Log win first';
+  document.getElementById('consistPct').textContent = consistPct.toFixed(0)+'%';
+  document.getElementById('consistBar').style.width = consistPct+'%';
+  document.getElementById('dailyDD').textContent = dailyDDpct.toFixed(2)+'%';
+  document.getElementById('maxDD').textContent = maxDDpct.toFixed(2)+'%';
+  document.getElementById('dailyDDbar').style.width = Math.min(100,(dailyDDpct/4)*100)+'%';
+  document.getElementById('maxDDbar').style.width = Math.min(100,(maxDDpct/8)*100)+'%';
+
+  const badge = document.getElementById('consistBadge');
+  const bar = document.getElementById('consistBar');
+  if (consistPct >= 100) { badge.className='badge badge-red'; badge.textContent='⚠️ BREACH'; bar.style.background='var(--red)'; }
+  else if (consistPct >= 75) { badge.className='badge badge-warn'; badge.textContent='CAUTION'; bar.style.background='var(--orange)'; }
+  else { badge.className='badge badge-green'; badge.textContent='SAFE'; bar.style.background='var(--accent)'; }
+
+  const alert = document.getElementById('mainAlert');
+  const alertText = document.getElementById('alertText');
+  if (totalPnl >= PROFIT_TARGET) { alert.className='alert alert-safe'; alertText.textContent='🎉 TARGET COMPLETE! Phase 1 done!'; }
+  else if (maxDDpct >= 8) { alert.className='alert alert-danger'; alertText.textContent='🚨 MAX DD BREACH! Trading band karo.'; }
+  else if (dailyDDpct >= 4) { alert.className='alert alert-danger'; alertText.textContent='🚨 Daily DD limit hit! Aaj koi trade nahi.'; }
+  else if (consistPct >= 100) { alert.className='alert alert-warn'; alertText.textContent='⚠️ Consistency cap! Aaj band karo.'; }
+  else if (consistPct >= 75) { alert.className='alert alert-warn'; alertText.textContent='⚠️ Consistency cap ke paas — careful!'; }
+  else { alert.className='alert alert-info'; alertText.textContent = totalPnl>=0 ? `🎯 $${targetLeft.toFixed(0)} aur chahiye — stay consistent!` : `📉 Recover mode. Apna plan follow karo.`; }
+}
+
+// ── CHECKLIST ──
+const today = new Date();
+const dnames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const mnames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+document.getElementById('clDate').textContent = dnames[today.getDay()]+', '+today.getDate()+' '+mnames[today.getMonth()];
+
+const clKey = 'ta_cl_'+today.toISOString().split('T')[0];
+let clState = JSON.parse(localStorage.getItem(clKey)||'{}');
+
+document.querySelectorAll('.check-item').forEach((el,i) => { if(clState[i]) el.classList.add('checked'); });
+updateChecklist();
+
+function toggleCheck(el, phase) {
+  el.classList.toggle('checked');
+  saveChecklist();
+  updateChecklist();
+}
+
+function saveChecklist() {
+  const s = {};
+  document.querySelectorAll('.check-item').forEach((el,i) => { s[i]=el.classList.contains('checked'); });
+  localStorage.setItem(clKey, JSON.stringify(s));
+}
+
+function updateChecklist() {
+  const phases = [
+    {id:'pre',countEl:'preCount',barEl:'preBar'},
+    {id:'post',countEl:'postCount',barEl:'postBar'},
+    {id:'eod',countEl:'eodCount',barEl:'eodBar'},
+  ];
+  let total=0, checked=0;
+  phases.forEach(p => {
+    const all = document.querySelectorAll('.check-item.'+p.id);
+    const done = document.querySelectorAll('.check-item.'+p.id+'.checked');
+    document.getElementById(p.countEl).textContent = done.length+'/'+all.length;
+    document.getElementById(p.barEl).style.width = all.length?(done.length/all.length*100)+'%':'0%';
+    total+=all.length; checked+=done.length;
+  });
+  const pct = total?Math.round(checked/total*100):0;
+  document.getElementById('overallPct').textContent = pct+'%';
+  document.getElementById('overallFill').style.width = pct+'%';
+  document.getElementById('completeBanner').classList.toggle('show', pct===100);
+}
+
+function resetChecklist() {
+  if(!confirm('Aaj ki checklist reset karni hai?')) return;
+  localStorage.removeItem(clKey);
+  document.querySelectorAll('.check-item').forEach(el => el.classList.remove('checked'));
+  updateChecklist();
+}
+
+// Init
+updateDashboard();
+renderTrades();
+</script>
+</body>
+</html>
